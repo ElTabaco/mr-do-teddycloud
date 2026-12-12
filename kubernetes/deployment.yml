@@ -18,7 +18,20 @@ spec:
 #      hostNetwork: true
       containers:
         - name: mr-do-teddycloud
-          image: ghcr.io/toniebox-reverse-engineering/teddycloud:latest
+          # Pinned by digest (tc_v0.7.1 = TeddyCloud v0.7.1, build 907acea). The tag is for readability only:
+          # with a digest the runtime pulls exactly this image. Upgrade: change tag AND digest (see README).
+          image: ghcr.io/toniebox-reverse-engineering/teddycloud:tc_v0.7.1@sha256:870fd1ab0fc5175f72f37a424f3dd3be6da82f90ca1de6fc6b18322963139975
+          imagePullPolicy: IfNotPresent
+          # Memory from the 14-day Prometheus working set (peak 628.5 MiB, median 432.3 MiB): see README.
+          resources:
+            requests:
+              cpu: 50m
+              memory: 448Mi
+            limits:
+              memory: 1280Mi
+          # Keep the last log lines in the pod status when the container exits with an error
+          # (kubectl describe pod -> Last State -> Message); kubelet keeps only one dead container's log.
+          terminationMessagePolicy: FallbackToLogsOnError
           ports:
 #            - containerPort: 80 #optional
             - containerPort: 8443 #optional
